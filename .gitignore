@@ -1,0 +1,27 @@
+# Rust / Cargo
+target/
+src-tauri/target/
+src-tauri/gen/
+**/*.rs.bk
+
+# Frontend / Node
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Disk images, logs & secrets
+*.img
+*.dmg
+*.raw
+*.iso
+*.log
+.env
+.env.*
