@@ -254,6 +254,9 @@ export const useDiskStore = create<DiskStore>((set, get) => ({
       stagedOps: [],
       simulated: null,
       resizeLimits: null,
+      firstAidReport: null,
+      transferReport: null,
+      apfsContainer: null,
     });
     if (firstPartId) {
       void get().fetchResizeLimits(firstPartId);
@@ -319,6 +322,7 @@ export const useDiskStore = create<DiskStore>((set, get) => ({
 
     set({
       executing: true,
+      showQueueDrawer: false,
       showExecModal: true,
       progress: {
         job_id: sim.plan.plan_id,

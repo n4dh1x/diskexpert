@@ -5,7 +5,6 @@ import {
   ArrowsOutLineHorizontal,
   CheckCircle,
   DotsThree,
-  Eject,
   Eraser,
   Flask,
   FolderOpen,
@@ -55,9 +54,6 @@ export function DiskOverview({ disk }: { disk: DiskInfo }) {
     simulated,
     verifyLab,
     deleteLab,
-    mountSelected,
-    unmountSelected,
-    ejectSelected,
     revealPath,
     integrityReports,
     loading,
@@ -94,9 +90,6 @@ export function DiskOverview({ disk }: { disk: DiskInfo }) {
     !selectedPartProtected &&
     !leftNeighborProtected &&
     leftNeighbor.can_grow;
-  const canEject =
-    !diskProtected &&
-    (disk.kind === "external" || (disk.kind === "virtualimage" && disk.is_mounted));
 
   const totalUsed = activeDisk.partitions.reduce((acc, p) => acc + (p.used_bytes ?? 0), 0);
   const totalFree = Math.max(0, activeDisk.total_bytes - totalUsed);
@@ -249,48 +242,15 @@ export function DiskOverview({ disk }: { disk: DiskInfo }) {
                     >
                       <Archive size={14} /> Backup / Restore…
                     </button>
-                    {selectedPart.filesystem === "apfs" && (
+                    {selectedPart.mount_point && (
                       <button
                         onClick={() => {
                           setMenuOpen(false);
-                          void openApfsVolumesModal(selectedPart.id);
+                          revealPath(selectedPart.mount_point!);
                         }}
                         className="px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[var(--bg-hover)]"
                       >
-                        <Stack size={14} /> APFS Volumes…
-                      </button>
-                    )}
-                    {selectedPart.mount_point ? (
-                      <>
-                        <button
-                          onClick={() => {
-                            setMenuOpen(false);
-                            revealPath(selectedPart.mount_point!);
-                          }}
-                          className="px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[var(--bg-hover)]"
-                        >
-                          <FolderOpen size={14} /> Reveal in Finder
-                        </button>
-                        <button
-                          disabled={selectedPartProtected}
-                          onClick={() => {
-                            setMenuOpen(false);
-                            unmountSelected(selectedPart.id);
-                          }}
-                          className="px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[var(--bg-hover)] disabled:opacity-40"
-                        >
-                          <Eject size={14} /> Unmount Volume
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        onClick={() => {
-                          setMenuOpen(false);
-                          mountSelected(selectedPart.id);
-                        }}
-                        className="px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[var(--bg-hover)]"
-                      >
-                        <HardDrive size={14} /> Mount Volume
+                        <FolderOpen size={14} /> Reveal in Finder
                       </button>
                     )}
                     <div className="my-1 border-t" style={{ borderColor: "var(--border-subtle)" }} />
@@ -310,19 +270,6 @@ export function DiskOverview({ disk }: { disk: DiskInfo }) {
                     className="px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[var(--bg-hover)]"
                   >
                     <ArrowsOutLineHorizontal size={14} /> Expand Disk +512 MiB
-                  </button>
-                )}
-
-                {canEject && (
-                  <button
-                    disabled={loading}
-                    onClick={() => {
-                      setMenuOpen(false);
-                      ejectSelected();
-                    }}
-                    className="px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[var(--bg-hover)]"
-                  >
-                    <Eject size={14} /> Eject Disk
                   </button>
                 )}
 
@@ -562,24 +509,13 @@ export function DiskOverview({ disk }: { disk: DiskInfo }) {
                   <td className="py-2.5 px-3 text-right font-mono-num">
                     {formatBytes(fr.size_bytes)}
                   </td>
-                  <td className="py-2.5 px-4 text-right">
+                  <td className="py-2.5 px-4 text-right text-[11.5px]">
                     {diskProtected ? (
-                      <span className="text-[11px]" style={{ color: "var(--warning)" }}>
-                        Protected
-                      </span>
+                      <span style={{ color: "var(--warning)" }}>Protected</span>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openCreateModal(fr);
-                        }}
-                        className="mac-btn-secondary h-[24px] px-2.5 text-[11px]"
-                        style={{ color: "var(--accent)" }}
-                      >
-                        <Plus size={11} weight="bold" />
-                        Create
-                      </button>
+                      <span className="font-medium" style={{ color: "var(--accent)" }}>
+                        + New
+                      </span>
                     )}
                   </td>
                 </tr>

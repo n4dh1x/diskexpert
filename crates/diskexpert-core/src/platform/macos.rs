@@ -1276,6 +1276,22 @@ pub fn detach_image(whole_disk_node: &str) -> Result<()> {
 
 #[cfg(target_os = "macos")]
 pub fn mount_partition(device_node: &str) -> Result<String> {
+    if let Some(cref) = apfs_container_for_store(device_node) {
+        let cdev = format!("/dev/{}", cref);
+        let out = run_tool("diskutil", &["mountDisk", &cdev])?;
+        if !out.success {
+            return Err(DiskExpertError::CommandFailed {
+                cmd: format!("diskutil mountDisk {}", cdev),
+                stderr: out.combined(),
+            });
+        }
+        if let Ok(info) = list_apfs_container_volumes(device_node) {
+            if let Some(mp) = info.volumes.into_iter().find_map(|v| v.mount_point) {
+                return Ok(mp);
+            }
+        }
+        return Ok(cdev);
+    }
     let out = run_tool("diskutil", &["mount", device_node])?;
     if !out.success {
         return Err(DiskExpertError::CommandFailed {
@@ -1297,6 +1313,20 @@ pub fn mount_partition(device_node: &str) -> Result<String> {
 
 #[cfg(target_os = "macos")]
 pub fn unmount_partition(device_node: &str) -> Result<()> {
+    if let Some(cref) = apfs_container_for_store(device_node) {
+        let cdev = format!("/dev/{}", cref);
+        let out = run_tool("diskutil", &["unmountDisk", &cdev])?;
+        if !out.success {
+            let out2 = run_tool("diskutil", &["unmountDisk", "force", &cdev])?;
+            if !out2.success {
+                return Err(DiskExpertError::CommandFailed {
+                    cmd: format!("diskutil unmountDisk {}", cdev),
+                    stderr: out2.combined(),
+                });
+            }
+        }
+        return Ok(());
+    }
     let out = run_tool("diskutil", &["unmount", device_node])?;
     if !out.success {
         let out2 = run_tool("diskutil", &["unmount", "force", device_node])?;

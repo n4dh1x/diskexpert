@@ -1,7 +1,5 @@
 import {
   ArrowsClockwise,
-  ArrowsLeftRight,
-  ChartPieSlice,
   Eject,
   Eraser,
   FirstAidKit,
@@ -9,12 +7,11 @@ import {
   Info,
   ListChecks,
   Moon,
-  PlusCircle,
   Sun,
   Wrench,
 } from "@phosphor-icons/react";
 import { useDiskStore } from "../store/useDiskStore";
-import { formatBytes, isDiskProtected, isPartitionProtected } from "../types/disk";
+import { isDiskProtected, isPartitionProtected } from "../types/disk";
 
 export function TopToolbar() {
   const {
@@ -27,7 +24,6 @@ export function TopToolbar() {
     selectedDiskId,
     disks,
     simulated,
-    openCreateModal,
     mountSelected,
     unmountSelected,
     ejectSelected,
@@ -42,19 +38,14 @@ export function TopToolbar() {
 
   const diskProtected = isDiskProtected(activeDisk);
   const partProtected = isPartitionProtected(activeDisk, selectedPart);
-  const canCreate = !!activeDisk && !diskProtected && activeDisk.free_regions.length > 0;
-  const canResize = !!selectedPart && !partProtected;
   const canEraseDisk = !!activeDisk && !diskProtected;
   const isMounted = !!selectedPart?.mount_point;
   const canEject =
     !!activeDisk && !diskProtected && (activeDisk.kind === "external" || activeDisk.is_mounted);
 
-  const headerTitle = selectedPart ? selectedPart.name : activeDisk?.name ?? "DiskExpert";
-  const headerSub = selectedPart
-    ? `${formatBytes(selectedPart.size_bytes)} · ${activeDisk?.name ?? ""}`
-    : activeDisk
-    ? `${formatBytes(activeDisk.total_bytes)} · ${activeDisk.scheme.toUpperCase()}`
-    : "Multi-Filesystem Utility";
+  const breadcrumb = selectedPart && activeDisk
+    ? `${activeDisk.name} › ${selectedPart.name}`
+    : activeDisk?.name ?? "DiskExpert";
 
   return (
     <header
@@ -65,16 +56,10 @@ export function TopToolbar() {
         borderColor: "var(--border-subtle)",
       }}
     >
-      {/* Left: Title & concise subtitle matching macOS Disk Utility */}
-      <div className="min-w-0 flex flex-col justify-center pointer-events-none">
+      {/* Left: Single clean breadcrumb without duplicating DiskOverview stats */}
+      <div className="min-w-0 flex items-center pointer-events-none">
         <span className="text-[13px] font-semibold tracking-tight truncate leading-tight">
-          {headerTitle}
-        </span>
-        <span
-          className="text-[10.5px] tabular-nums truncate leading-tight"
-          style={{ color: "var(--text-muted)" }}
-        >
-          {headerSub}
+          {breadcrumb}
         </span>
       </div>
 
@@ -91,33 +76,13 @@ export function TopToolbar() {
         </button>
 
         <button
-          disabled={!canCreate}
-          onClick={() => openCreateModal()}
-          className="mac-toolbar-btn"
-          title="New Partition (⌘N)"
-        >
-          <PlusCircle size={17} />
-          <span>Partition</span>
-        </button>
-
-        <button
-          disabled={!canResize}
-          onClick={() => setModal("showResizeModal", true)}
-          className="mac-toolbar-btn"
-          title="Upsize, downsize, move, or split partition"
-        >
-          <ArrowsLeftRight size={17} />
-          <span>Resize</span>
-        </button>
-
-        <button
           disabled={!canEraseDisk}
           onClick={() => setModal("showEraseDiskModal", true)}
           className="mac-toolbar-btn"
           title="Erase entire disk (⌘⇧E)"
         >
           <Eraser size={17} />
-          <span>Erase</span>
+          <span>Erase Disk</span>
         </button>
 
         {selectedPart ? (
@@ -206,11 +171,6 @@ export function TopToolbar() {
         >
           {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
         </button>
-
-        {/* Keep icon import used cleanly */}
-        <span className="sr-only">
-          <ChartPieSlice size={10} />
-        </span>
       </div>
     </header>
   );

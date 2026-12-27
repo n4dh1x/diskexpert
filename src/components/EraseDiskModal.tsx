@@ -35,7 +35,12 @@ export function EraseDiskModal({ disk }: { disk: DiskInfo }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setModal("showEraseDiskModal", false);
+      }}
+    >
       <div className="w-full max-w-md mac-sheet overflow-hidden">
         <div
           className="px-5 py-4 border-b flex items-center justify-between"
@@ -50,8 +55,13 @@ export function EraseDiskModal({ disk }: { disk: DiskInfo }) {
               </p>
             </div>
           </div>
-          <button onClick={() => setModal("showEraseDiskModal", false)} className="p-1 rounded-lg">
-            <X size={18} />
+          <button
+            type="button"
+            onClick={() => setModal("showEraseDiskModal", false)}
+            className="p-1 rounded-md hover:bg-[var(--bg-hover)]"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            <X size={16} />
           </button>
         </div>
 
@@ -78,54 +88,59 @@ export function EraseDiskModal({ disk }: { disk: DiskInfo }) {
             </div>
           )}
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] font-medium">Partition Scheme</label>
-            <select
-              value={scheme}
-              disabled={isProtected}
-              onChange={(e) => setScheme(e.target.value as PartitionScheme)}
-              className="px-3 py-2 rounded-lg border text-[13px] disabled:opacity-50"
-              style={{ backgroundColor: "var(--bg-window)", borderColor: "var(--border-strong)" }}
-            >
-              <option value="gpt">GUID Partition Map (GPT — Recommended)</option>
-              <option value="mbr">Master Boot Record (MBR — Legacy / ≤ 2 TiB)</option>
-            </select>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] font-medium">Initial Format</label>
-            <select
-              value={fsChoice}
-              disabled={isProtected}
-              onChange={(e) => setFsChoice(e.target.value)}
-              className="px-3 py-2 rounded-lg border text-[13px] disabled:opacity-50"
-              style={{ backgroundColor: "var(--bg-window)", borderColor: "var(--border-strong)" }}
-            >
-              <option value="blank">None (Blank unallocated disk)</option>
-              <option value="exfat">exFAT (Cross-platform)</option>
-              <option value="fat32">FAT32 (Universal legacy)</option>
-              <option value="ntfs">NTFS (Windows)</option>
-              <option value="ext4">ext4 (Linux)</option>
-              <option value="ext3">ext3 (Linux journaled)</option>
-              <option value="ext2">ext2 (Linux)</option>
-              <option value="apfs">APFS (macOS)</option>
-              <option value="hfsplus">HFS+ (macOS Journaled)</option>
-            </select>
-          </div>
-
-          {selectedFs && (
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[12px] font-medium">Volume Name</label>
-              <input
-                value={label}
+          <div className="mac-group p-3.5 flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <label className="text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>
+                Partition Scheme
+              </label>
+              <select
+                value={scheme}
                 disabled={isProtected}
-                onChange={(e) => setLabel(e.target.value)}
-                placeholder="UNTITLED"
-                className="px-3 py-2 rounded-lg border text-[13px] disabled:opacity-50"
-                style={{ backgroundColor: "var(--bg-window)", borderColor: "var(--border-strong)" }}
-              />
+                onChange={(e) => setScheme(e.target.value as PartitionScheme)}
+                className="mac-field w-full"
+              >
+                <option value="gpt">GUID Partition Map (GPT — Recommended)</option>
+                <option value="mbr">Master Boot Record (MBR — Legacy / ≤ 2 TiB)</option>
+              </select>
             </div>
-          )}
+
+            <div className="flex flex-col gap-1">
+              <label className="text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>
+                Initial Format
+              </label>
+              <select
+                value={fsChoice}
+                disabled={isProtected}
+                onChange={(e) => setFsChoice(e.target.value)}
+                className="mac-field w-full"
+              >
+                <option value="blank">None (Blank unallocated disk)</option>
+                <option value="exfat">exFAT (Cross-platform)</option>
+                <option value="fat32">FAT32 (Universal legacy)</option>
+                <option value="ntfs">NTFS (Windows)</option>
+                <option value="ext4">ext4 (Linux)</option>
+                <option value="ext3">ext3 (Linux journaled)</option>
+                <option value="ext2">ext2 (Linux)</option>
+                <option value="apfs">APFS (macOS)</option>
+                <option value="hfsplus">HFS+ (macOS Journaled)</option>
+              </select>
+            </div>
+
+            {selectedFs && (
+              <div className="flex flex-col gap-1">
+                <label className="text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>
+                  Volume Name
+                </label>
+                <input
+                  value={label}
+                  disabled={isProtected}
+                  onChange={(e) => setLabel(e.target.value)}
+                  placeholder="UNTITLED"
+                  className="mac-field w-full"
+                />
+              </div>
+            )}
+          </div>
 
           <label className="flex items-center gap-2 text-[12px] cursor-pointer" style={{ color: "var(--text-secondary)" }}>
             <input
@@ -138,19 +153,19 @@ export function EraseDiskModal({ disk }: { disk: DiskInfo }) {
           </label>
 
           {/* Apple HIG button order: Cancel left, destructive action right */}
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 pt-2 border-t" style={{ borderColor: "var(--border-subtle)" }}>
             <button
+              type="button"
               onClick={() => setModal("showEraseDiskModal", false)}
-              className="px-4 py-2 rounded-lg text-[12px] font-medium border"
-              style={{ borderColor: "var(--border-strong)" }}
+              className="mac-btn-secondary"
             >
               Cancel
             </button>
             <button
+              type="button"
               disabled={isProtected || fsUnavailable}
               onClick={submit}
-              className="px-4 py-2 rounded-lg text-[12px] font-semibold text-white disabled:opacity-40"
-              style={{ backgroundColor: "var(--danger)" }}
+              className="mac-btn-destructive"
             >
               Stage Erase Disk
             </button>

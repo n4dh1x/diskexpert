@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Plus, ShieldWarning, X, WarningCircle } from "@phosphor-icons/react";
+import { Plus, ShieldWarning, WarningCircle, X } from "@phosphor-icons/react";
 import { useDiskStore } from "../store/useDiskStore";
 import {
   FS_COLORS,
@@ -60,14 +60,22 @@ export function CreatePartitionModal({ disk }: { disk: DiskInfo }) {
 
   if (!region) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
-        <div
-          className="w-full max-w-md mac-sheet p-5 flex flex-col gap-4"
-        >
+      <div
+        className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setModal("showCreateModal", false);
+        }}
+      >
+        <div className="w-full max-w-md mac-sheet p-5 flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="text-[15px] font-semibold m-0">No Unallocated Space</h2>
-            <button onClick={() => setModal("showCreateModal", false)} className="p-1 rounded-lg">
-              <X size={18} />
+            <button
+              type="button"
+              onClick={() => setModal("showCreateModal", false)}
+              className="p-1 rounded-md hover:bg-[var(--bg-hover)]"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              <X size={16} />
             </button>
           </div>
           <p className="text-[12px] m-0" style={{ color: "var(--text-secondary)" }}>
@@ -75,9 +83,9 @@ export function CreatePartitionModal({ disk }: { disk: DiskInfo }) {
           </p>
           <div className="flex justify-end">
             <button
+              type="button"
               onClick={() => setModal("showCreateModal", false)}
-              className="px-4 py-2 rounded-lg text-[12px] font-semibold text-white"
-              style={{ backgroundColor: "var(--accent)" }}
+              className="mac-btn-primary"
             >
               Close
             </button>
@@ -111,35 +119,46 @@ export function CreatePartitionModal({ disk }: { disk: DiskInfo }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setModal("showCreateModal", false);
+      }}
+    >
       <div className="w-full max-w-lg mac-sheet overflow-hidden">
         <div
-          className="px-5 py-4 border-b flex items-center justify-between"
+          className="px-5 py-4 border-b flex items-center justify-between gap-3"
           style={{ borderColor: "var(--border-subtle)" }}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <Plus size={18} weight="bold" style={{ color: "var(--accent)" }} />
-            <div>
-              <h2 className="text-[15px] font-semibold m-0">New Partition — {disk.name}</h2>
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold m-0 truncate">New Partition — {disk.name}</h2>
               <p className="text-[11px] font-mono-num m-0" style={{ color: "var(--text-muted)" }}>
                 Available: {formatBytes(maxAvailableMib * MIB)} · Starts at LBA {alignedStartLba.toLocaleString()}
               </p>
             </div>
           </div>
-          <button onClick={() => setModal("showCreateModal", false)} className="p-1 rounded-lg">
-            <X size={18} />
+          <button
+            type="button"
+            onClick={() => setModal("showCreateModal", false)}
+            className="p-1 rounded-md hover:bg-[var(--bg-hover)]"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            <X size={16} />
           </button>
         </div>
 
         <div className="p-5 flex flex-col gap-4">
           {freeRegions.length > 1 && (
             <div className="flex flex-col gap-1">
-              <label className="text-[12px] font-medium">Unallocated Region</label>
+              <label className="text-[11.5px] font-medium" style={{ color: "var(--text-muted)" }}>
+                Unallocated Region
+              </label>
               <select
                 value={region.id}
                 onChange={(e) => setRegionId(e.target.value)}
-                className="px-3 py-2 rounded-lg border text-[12px] font-mono-num"
-                style={{ backgroundColor: "var(--bg-window)", borderColor: "var(--border-strong)" }}
+                className="mac-field font-mono-num w-full"
               >
                 {freeRegions.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -150,7 +169,7 @@ export function CreatePartitionModal({ disk }: { disk: DiskInfo }) {
             </div>
           )}
 
-          <div className="flex flex-col gap-2">
+          <div className="mac-group p-3.5 flex flex-col gap-2.5">
             <div className="flex items-center justify-between text-[12px]">
               <label className="font-medium">Partition Size</label>
               <span className="font-mono-num font-semibold">{formatBytes(clampedSize * MIB)}</span>
@@ -171,8 +190,7 @@ export function CreatePartitionModal({ disk }: { disk: DiskInfo }) {
                 max={maxAvailableMib}
                 value={sizeMib}
                 onChange={(e) => setSizeMib(Number(e.target.value) || selectedOpt.minMib)}
-                className="w-32 px-2.5 py-1.5 rounded-lg border text-[12px] font-mono-num"
-                style={{ backgroundColor: "var(--bg-window)", borderColor: "var(--border-strong)" }}
+                className="mac-field w-28 font-mono-num"
               />
               <span className="text-[11px] font-mono-num" style={{ color: "var(--text-muted)" }}>
                 MiB
@@ -180,11 +198,11 @@ export function CreatePartitionModal({ disk }: { disk: DiskInfo }) {
               <div className="flex-1 flex justify-end gap-1.5">
                 {[25, 50, 75, 100].map((pct) => (
                   <button
+                    type="button"
                     key={pct}
                     onClick={() => setPct(pct)}
                     disabled={invalidSize}
-                    className="px-2 py-1 rounded-md border text-[11px] font-mono-num disabled:opacity-40"
-                    style={{ borderColor: "var(--border-subtle)", color: "var(--text-secondary)" }}
+                    className="mac-btn-secondary h-[24px] px-2.5 text-[11px] font-mono-num"
                   >
                     {pct === 100 ? "Max" : `${pct}%`}
                   </button>
@@ -193,9 +211,11 @@ export function CreatePartitionModal({ disk }: { disk: DiskInfo }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="mac-group p-3.5 grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
-              <label className="text-[12px] font-medium">Filesystem</label>
+              <label className="text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>
+                Filesystem
+              </label>
               <select
                 value={filesystem}
                 onChange={(e) => {
@@ -206,8 +226,7 @@ export function CreatePartitionModal({ disk }: { disk: DiskInfo }) {
                     setSizeMib(opt.minMib);
                   }
                 }}
-                className="px-3 py-2 rounded-lg border text-[12px]"
-                style={{ backgroundColor: "var(--bg-window)", borderColor: "var(--border-strong)" }}
+                className="mac-field w-full"
               >
                 {FS_OPTIONS.map((o) => {
                   const cap = capabilities?.filesystems.find((c) => c.filesystem === o.kind);
@@ -220,21 +239,23 @@ export function CreatePartitionModal({ disk }: { disk: DiskInfo }) {
                   );
                 })}
               </select>
-              <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+              <span className="text-[10.5px]" style={{ color: "var(--text-muted)" }}>
                 {selectedOpt.note}
               </span>
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[12px] font-medium">Volume Label</label>
+              <label className="text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>
+                Volume Label
+              </label>
               <input
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && submit()}
                 placeholder="NEWVOL"
-                className="px-3 py-2 rounded-lg border text-[12px]"
-                style={{ backgroundColor: "var(--bg-window)", borderColor: "var(--border-strong)" }}
+                className="mac-field w-full"
               />
-              <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+              <span className="text-[10.5px]" style={{ color: "var(--text-muted)" }}>
                 Color badge:{" "}
                 <strong style={{ color: FS_COLORS[filesystem].solid }}>
                   {FS_COLORS[filesystem].label}
@@ -245,7 +266,7 @@ export function CreatePartitionModal({ disk }: { disk: DiskInfo }) {
 
           {diskProtected && (
             <div
-              className="p-3 rounded-lg text-[12px] flex items-start gap-2"
+              className="p-3 rounded-[9px] text-[12px] flex items-start gap-2"
               style={{ backgroundColor: "var(--warning-soft)", color: "var(--warning)" }}
             >
               <ShieldWarning size={16} weight="fill" className="shrink-0 mt-0.5" />
@@ -255,7 +276,7 @@ export function CreatePartitionModal({ disk }: { disk: DiskInfo }) {
 
           {(invalidSize || !isAvailable) && (
             <div
-              className="p-3 rounded-lg text-[12px] flex items-start gap-2"
+              className="p-3 rounded-[9px] text-[12px] flex items-start gap-2"
               style={{ backgroundColor: "var(--warning-soft)", color: "var(--warning)" }}
             >
               <WarningCircle size={16} weight="fill" className="shrink-0 mt-0.5" />
@@ -267,19 +288,19 @@ export function CreatePartitionModal({ disk }: { disk: DiskInfo }) {
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 pt-2 border-t" style={{ borderColor: "var(--border-subtle)" }}>
             <button
+              type="button"
               onClick={() => setModal("showCreateModal", false)}
-              className="px-4 py-2 rounded-lg text-[12px] font-medium border"
-              style={{ borderColor: "var(--border-strong)" }}
+              className="mac-btn-secondary"
             >
               Cancel
             </button>
             <button
+              type="button"
               disabled={diskProtected || invalidSize || !isAvailable}
               onClick={submit}
-              className="px-4 py-2 rounded-lg text-[12px] font-semibold text-white disabled:opacity-40"
-              style={{ backgroundColor: "var(--accent)" }}
+              className="mac-btn-primary"
             >
               Stage Partition
             </button>

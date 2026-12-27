@@ -65,7 +65,12 @@ export function ApfsVolumesModal({ disk }: { disk: DiskInfo }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (!apfsLoading && e.target === e.currentTarget) setModal("showApfsVolumesModal", false);
+      }}
+    >
       <div className="w-full max-w-lg mac-sheet overflow-hidden flex flex-col max-h-[85vh]">
         <div
           className="px-5 py-4 border-b flex items-center justify-between gap-3"

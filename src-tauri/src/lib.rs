@@ -434,12 +434,6 @@ async fn backup_partition(
             .iter()
             .find(|x| x.id == partition_id)
             .ok_or_else(|| "Partition not found".to_string())?;
-        if disk.is_protected() || p.is_protected() {
-            return Err(
-                "Restore is blocked on protected internal/boot disks and system partitions."
-                    .to_string(),
-            );
-        }
         let target = PathBuf::from(disk.image_path.as_deref().unwrap_or(&disk.device_path));
         backup_partition_to_image(
             &target,

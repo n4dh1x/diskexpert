@@ -34,18 +34,21 @@ export function ResizeMoveModal({ disk }: { disk: DiskInfo }) {
   const part = idx >= 0 ? sortedParts[idx] : null;
 
   const [mode, setMode] = useState<"resize" | "split">("resize");
-  const [sizeMib, setSizeMib] = useState(part ? Math.max(1, Math.floor(part.size_bytes / MIB)) : 64);
+  const initialMib = part ? Math.max(1, Math.floor(part.size_bytes / MIB)) : 64;
+  const [sizeMib, setSizeMib] = useState(initialMib);
+  const [sizeInput, setSizeInput] = useState(String(initialMib));
   const [startLba, setStartLba] = useState(part ? part.start_lba : 2048);
   const [splitFs, setSplitFs] = useState<FilesystemKind>("exfat");
   const [splitLabel, setSplitLabel] = useState("NEWVOL");
 
   useEffect(() => {
     if (part) {
-      setSizeMib(Math.max(1, Math.floor(part.size_bytes / MIB)));
+      const mib = Math.max(1, Math.floor(part.size_bytes / MIB));
+      setMode("resize");
+      setSizeMib(mib);
+      setSizeInput(String(mib));
       setStartLba(part.start_lba);
-      if (!resizeLimits) {
-        void fetchResizeLimits(part.id);
-      }
+      void fetchResizeLimits(part.id);
     }
   }, [part?.id]);
 
@@ -177,6 +180,7 @@ export function ResizeMoveModal({ disk }: { disk: DiskInfo }) {
   const applySizeMib = (nextRaw: number) => {
     const clamped = Math.max(sliderMin, Math.min(sliderMax, Math.round(nextRaw)));
     setSizeMib(clamped);
+    setSizeInput(String(clamped));
     if (mode === "split") return;
     if (clamped > maxUnallocatedUpsizeMib) {
       setStartLba(part.start_lba);
@@ -198,7 +202,9 @@ export function ResizeMoveModal({ disk }: { disk: DiskInfo }) {
     if (next === "split") {
       setStartLba(part.start_lba);
       if (sizeMib >= currentMib - 16) {
-        setSizeMib(Math.max(sliderMin, Math.floor(currentMib / 2)));
+        const next = Math.max(sliderMin, Math.floor(currentMib / 2));
+        setSizeMib(next);
+        setSizeInput(String(next));
       }
     }
   };
@@ -266,7 +272,12 @@ export function ResizeMoveModal({ disk }: { disk: DiskInfo }) {
   const halfwayUpMib = Math.round(currentMib + (maxUpsizeMib - currentMib) / 2);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setModal("showResizeModal", false);
+      }}
+    >
       <div className="w-full max-w-lg mac-sheet overflow-hidden">
         <div
           className="px-5 py-4 border-b flex items-center justify-between gap-3"
@@ -376,6 +387,7 @@ export function ResizeMoveModal({ disk }: { disk: DiskInfo }) {
                   onClick={() => {
                     setStartLba(part.start_lba);
                     setSizeMib(currentMib);
+                    setSizeInput(String(currentMib));
                   }}
                   className="mac-btn-secondary h-[24px] px-2.5 text-[11px]"
                 >
@@ -436,8 +448,19 @@ export function ResizeMoveModal({ disk }: { disk: DiskInfo }) {
                   type="number"
                   min={sliderMin}
                   max={sliderMax}
-                  value={sizeMib}
-                  onChange={(e) => applySizeMib(Number(e.target.value) || sliderMin)}
+                  value={sizeInput}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setSizeInput(raw);
+                    const parsed = Number(raw);
+                    if (raw.trim() !== "" && Number.isFinite(parsed) && parsed >= sliderMin && parsed <= sliderMax) {
+                      applySizeMib(parsed);
+                    }
+                  }}
+                  onBlur={() => {
+                    const parsed = Number(sizeInput);
+                    applySizeMib(Number.isFinite(parsed) && sizeInput.trim() !== "" ? parsed : currentMib);
+                  }}
                   className="mac-field font-mono-num w-full"
                 />
               </div>

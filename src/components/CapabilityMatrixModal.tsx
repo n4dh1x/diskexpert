@@ -14,7 +14,12 @@ export function CapabilityMatrixModal() {
     );
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setModal("showCapsModal", false);
+      }}
+    >
       <div className="w-full max-w-3xl mac-sheet overflow-hidden flex flex-col max-h-[85vh]">
         <div className="px-5 py-4 border-b flex items-center justify-between" style={{ borderColor: "var(--border-subtle)" }}>
           <div>
@@ -23,8 +28,13 @@ export function CapabilityMatrixModal() {
               Platform: {capabilities.platform}
             </p>
           </div>
-          <button onClick={() => setModal("showCapsModal", false)} className="p-1 rounded-lg">
-            <X size={18} />
+          <button
+            type="button"
+            onClick={() => setModal("showCapsModal", false)}
+            className="p-1 rounded-md hover:bg-[var(--bg-hover)]"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            <X size={16} />
           </button>
         </div>
 
@@ -79,8 +89,7 @@ export function CapabilityMatrixModal() {
               {capabilities.tools.map((t) => (
                 <div
                   key={t.name}
-                  className="px-3 py-2 rounded-lg border flex flex-col gap-0.5"
-                  style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-window)" }}
+                  className="mac-group px-3 py-2 flex flex-col gap-0.5"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-[12px] font-mono-num font-semibold">{t.name}</span>

@@ -43,7 +43,12 @@ export function PendingOpsDrawer() {
             </p>
           )}
         </div>
-        <button onClick={() => setModal("showQueueDrawer", false)} className="p-1 rounded-lg">
+        <button
+          type="button"
+          onClick={() => setModal("showQueueDrawer", false)}
+          className="p-1 rounded-md hover:bg-[var(--bg-hover)]"
+          style={{ color: "var(--text-secondary)" }}
+        >
           <X size={16} />
         </button>
       </div>
@@ -121,20 +126,20 @@ export function PendingOpsDrawer() {
         <div className="p-4 border-t flex flex-col gap-2.5" style={{ borderColor: "var(--border-subtle)" }}>
           <div className="flex gap-2">
             <button
+              type="button"
               onClick={undoOperation}
-              className="flex-1 py-1.5 rounded-lg border text-[12px] font-medium flex items-center justify-center gap-1.5"
-              style={{ borderColor: "var(--border-strong)" }}
+              className="flex-1 mac-btn-secondary"
             >
               <ArrowCounterClockwise size={13} />
               Undo
             </button>
             <button
+              type="button"
               onClick={() => {
                 clearOperations();
                 setConfirmApply(false);
               }}
-              className="flex-1 py-1.5 rounded-lg border text-[12px] font-medium flex items-center justify-center gap-1.5"
-              style={{ borderColor: "var(--border-strong)" }}
+              className="flex-1 mac-btn-secondary"
             >
               <Trash size={13} />
               Clear
@@ -142,10 +147,11 @@ export function PendingOpsDrawer() {
           </div>
 
           <button
+            type="button"
             disabled={hasErrors}
             onClick={() => runPlan(true)}
-            className="w-full py-2 rounded-lg border text-[12px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
-            style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+            className="w-full mac-btn-secondary"
+            style={{ color: "var(--accent)" }}
           >
             <CheckCircle size={15} />
             Run Dry-Run Simulation
@@ -153,10 +159,10 @@ export function PendingOpsDrawer() {
 
           {!confirmApply ? (
             <button
+              type="button"
               disabled={hasErrors || diskProtected}
               onClick={() => setConfirmApply(true)}
-              className="w-full py-2.5 rounded-lg text-[13px] font-semibold text-white flex items-center justify-center gap-1.5 disabled:opacity-40"
-              style={{ backgroundColor: plan?.destructive ? "var(--danger)" : "var(--accent)" }}
+              className={plan?.destructive ? "w-full mac-btn-destructive" : "w-full mac-btn-primary"}
             >
               <Play size={14} weight="fill" />
               {diskProtected
@@ -164,27 +170,27 @@ export function PendingOpsDrawer() {
                 : `Apply Changes${plan?.requires_elevation ? " (Admin)" : ""}`}
             </button>
           ) : (
-            <div className="p-3 rounded-lg border flex flex-col gap-2" style={{ borderColor: "var(--danger)", backgroundColor: "var(--danger-soft)" }}>
+            <div className="p-3 rounded-[10px] border flex flex-col gap-2" style={{ borderColor: "var(--danger)", backgroundColor: "var(--danger-soft)" }}>
               <div className="text-[11px] font-semibold" style={{ color: "var(--danger)" }}>
                 Confirm writing {plan?.steps.length ?? 0} steps to {plan?.target_disk}?
               </div>
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={() => setConfirmApply(false)}
-                  className="flex-1 py-1.5 rounded-md border text-[12px] font-medium"
-                  style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-strong)" }}
+                  className="flex-1 mac-btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setConfirmApply(false);
                     runPlan(false);
                   }}
-                  className="flex-1 py-1.5 rounded-md text-[12px] font-semibold text-white"
-                  style={{ backgroundColor: "var(--danger)" }}
+                  className="flex-1 mac-btn-destructive"
                 >
-                  Confirm & Execute
+                  Confirm &amp; Execute
                 </button>
               </div>
             </div>

@@ -51,15 +51,25 @@ export function VirtualDiskLabModal() {
   if (!showLabModal) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (!loading && e.target === e.currentTarget) setModal("showLabModal", false);
+      }}
+    >
       <div className="w-full max-w-xl mac-sheet overflow-hidden">
         <div className="px-5 py-4 border-b flex items-center justify-between" style={{ borderColor: "var(--border-subtle)" }}>
           <div className="flex items-center gap-2">
             <Flask size={18} style={{ color: "var(--accent)" }} weight="fill" />
             <h2 className="text-[15px] font-semibold">Virtual Disk Lab</h2>
           </div>
-          <button onClick={() => setModal("showLabModal", false)} className="p-1 rounded-lg">
-            <X size={18} />
+          <button
+            type="button"
+            onClick={() => setModal("showLabModal", false)}
+            className="p-1 rounded-md hover:bg-[var(--bg-hover)]"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            <X size={16} />
           </button>
         </div>
 
@@ -98,20 +108,19 @@ export function VirtualDiskLabModal() {
             })}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="mac-group p-3.5 grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] font-medium" style={{ color: "var(--text-secondary)" }}>
+              <label className="text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>
                 Disk Name
               </label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="px-3 py-1.5 rounded-lg border text-[12px]"
-                style={{ backgroundColor: "var(--bg-window)", borderColor: "var(--border-strong)" }}
+                className="mac-field w-full"
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] font-medium" style={{ color: "var(--text-secondary)" }}>
+              <label className="text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>
                 Total Size (MiB)
               </label>
               <input
@@ -120,25 +129,24 @@ export function VirtualDiskLabModal() {
                 max={16384}
                 value={sizeMib}
                 onChange={(e) => setSizeMib(Math.max(128, Number(e.target.value) || 256))}
-                className="px-3 py-1.5 rounded-lg border text-[12px] font-mono-num"
-                style={{ backgroundColor: "var(--bg-window)", borderColor: "var(--border-strong)" }}
+                className="mac-field font-mono-num w-full"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 pt-2 border-t" style={{ borderColor: "var(--border-subtle)" }}>
             <button
+              type="button"
               onClick={() => setModal("showLabModal", false)}
-              className="px-4 py-2 rounded-lg text-[12px] font-medium border"
-              style={{ borderColor: "var(--border-strong)" }}
+              className="mac-btn-secondary"
             >
               Cancel
             </button>
             <button
+              type="button"
               disabled={loading}
               onClick={() => createLab(preset, name.trim() || "Sandbox Disk", sizeMib)}
-              className="px-4 py-2 rounded-lg text-[12px] font-semibold text-white disabled:opacity-50"
-              style={{ backgroundColor: "var(--accent)" }}
+              className="mac-btn-primary"
             >
               {loading ? "Building Image..." : "Create Virtual Disk"}
             </button>

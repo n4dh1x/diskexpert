@@ -1,4 +1,4 @@
-import { Plus, Minus } from "@phosphor-icons/react";
+import { Minus, Plus } from "@phosphor-icons/react";
 import {
   FS_COLORS,
   formatBytes,
@@ -133,8 +133,21 @@ export function PartitionPieChart({ disk }: { disk: DiskInfo }) {
   const canAdd = !diskProtected && disk.free_regions.length > 0;
   const canRemove = !!selected && !selectedProtected;
 
+  const totalUsed = sorted.reduce((acc, p) => acc + (p.used_bytes ?? 0), 0);
+  const focusColor = selected ? (FS_COLORS[selected.filesystem] ?? FS_COLORS.unknown).solid : "var(--accent)";
+  const focusFormat = selected
+    ? (FS_COLORS[selected.filesystem] ?? FS_COLORS.unknown).label
+    : disk.scheme.toUpperCase();
+  const focusCapacity = selected ? selected.size_bytes : disk.total_bytes;
+  const focusUsedBytes = selected ? selected.used_bytes : totalUsed;
+  const focusFreeBytes = selected ? selected.free_bytes : Math.max(0, disk.total_bytes - totalUsed);
+  const focusUsedPct =
+    focusUsedBytes !== null && focusCapacity > 0
+      ? Math.min(100, (focusUsedBytes / focusCapacity) * 100)
+      : 0;
+
   return (
-    <div className="flex flex-col md:flex-row items-start gap-8 py-2">
+    <div className="flex flex-col md:flex-row items-center gap-8 py-2">
       {/* Left: Classic Apple Disk Utility Pie + [ + | - ] stepper underneath */}
       <div className="flex flex-col items-start gap-3 shrink-0">
         <svg width={248} height={248} viewBox="0 0 248 248">
@@ -186,7 +199,10 @@ export function PartitionPieChart({ disk }: { disk: DiskInfo }) {
 
         {/* Authentic macOS [ + | − ] segmented control below the pie */}
         <div className="flex items-center gap-3 w-full justify-between px-1">
-          <div className="inline-flex rounded-[6px] border overflow-hidden" style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-group)" }}>
+          <div
+            className="inline-flex rounded-[6px] border overflow-hidden"
+            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-group)" }}
+          >
             <button
               type="button"
               disabled={!canAdd && (!selected || selectedProtected)}
@@ -215,70 +231,87 @@ export function PartitionPieChart({ disk }: { disk: DiskInfo }) {
         </div>
       </div>
 
-      {/* Right: SwiftUI Inset-Grouped Partition Information Card */}
-      <div className="flex-1 w-full flex flex-col gap-3 min-w-0">
-        <div className="text-[11px] font-semibold uppercase tracking-wider px-1" style={{ color: "var(--text-muted)" }}>
-          Partition Layout
+      {/* Right: Focused Selected Slice Inspector (avoids duplicating the Partitions table below) */}
+      <div className="flex-1 w-full min-w-0 flex flex-col gap-2">
+        <div
+          className="text-[11px] font-semibold uppercase tracking-wider px-1"
+          style={{ color: "var(--text-muted)" }}
+        >
+          Selected Slice
         </div>
-        <div className="mac-group divide-y" style={{ borderColor: "var(--border-subtle)" }}>
-          {slices.map((s) => {
-            const isSel = s.partId && s.partId === selectedPartitionId;
-            return (
-              <div
-                key={s.key}
-                onClick={() =>
-                  s.partId
-                    ? selectPartition(s.partId)
-                    : !diskProtected && s.freeRegion && openCreateModal(s.freeRegion)
-                }
-                className="flex items-center justify-between px-3.5 py-2.5 transition-colors"
-                style={{
-                  backgroundColor: isSel ? "var(--accent-soft)" : "transparent",
-                  borderColor: "var(--border-subtle)",
-                  cursor: s.partId || (!diskProtected && s.freeRegion) ? "pointer" : "default",
-                }}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    className="w-3 h-3 rounded-[3px] shrink-0"
-                    style={{ backgroundColor: s.color }}
-                  />
-                  <span className="text-[12.5px] font-medium truncate">{s.label}</span>
-                  <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                    {s.fsLabel}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  {s.isFree && !diskProtected && (
-                    <span className="text-[11px] font-medium" style={{ color: "var(--accent)" }}>
-                      + Create
-                    </span>
-                  )}
-                  <span className="text-[12px] font-mono-num font-medium">
-                    {formatBytes(s.sizeBytes)}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <div className="mac-group p-4 flex flex-col gap-3.5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                className="w-3 h-3 rounded-[3px] shrink-0"
+                style={{ backgroundColor: focusColor }}
+              />
+              <span className="text-[14px] font-semibold truncate">
+                {selected ? selected.name : disk.name}
+              </span>
+            </div>
+            <span
+              className="px-2 py-0.5 rounded-md text-[11px] font-medium shrink-0"
+              style={{ backgroundColor: "var(--border-subtle)", color: "var(--text-secondary)" }}
+            >
+              {focusFormat}
+            </span>
+          </div>
 
-        <div className="flex items-center gap-2 pt-1 flex-wrap">
-          <button
-            disabled={!canAdd}
-            onClick={() => openCreateModal()}
-            className="mac-btn-primary"
+          {/* Proportional Used / Free bar */}
+          <div className="flex flex-col gap-1.5">
+            <div
+              className="h-2.5 w-full rounded-full overflow-hidden"
+              style={{ backgroundColor: "var(--bg-muted)" }}
+            >
+              {focusUsedBytes !== null && focusUsedPct > 0 && (
+                <div
+                  className="h-full rounded-full transition-all"
+                  style={{ width: `${focusUsedPct}%`, backgroundColor: focusColor }}
+                />
+              )}
+            </div>
+            <div
+              className="flex items-center justify-between text-[11.5px] font-mono-num"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              <span>
+                Used: {focusUsedBytes !== null ? formatBytes(focusUsedBytes) : "—"}
+              </span>
+              <span>
+                Free: {focusFreeBytes !== null ? formatBytes(focusFreeBytes) : "—"}
+              </span>
+              <span>Total: {formatBytes(focusCapacity)}</span>
+            </div>
+          </div>
+
+          <div
+            className="pt-2.5 border-t grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11.5px]"
+            style={{ borderColor: "var(--border-subtle)" }}
           >
-            <Plus size={13} weight="bold" />
-            New Partition
-          </button>
-          <button
-            disabled={!selected || selectedProtected}
-            onClick={() => setModal("showResizeModal", true)}
-            className="mac-btn-secondary"
-          >
-            Upsize / Downsize
-          </button>
+            <div className="flex justify-between gap-2">
+              <span style={{ color: "var(--text-muted)" }}>LBA Range</span>
+              <span className="font-mono-num truncate">
+                {selected
+                  ? `${selected.start_lba.toLocaleString()}–${selected.end_lba.toLocaleString()}`
+                  : `${disk.first_usable_lba.toLocaleString()}–${disk.last_usable_lba.toLocaleString()}`}
+              </span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span style={{ color: "var(--text-muted)" }}>
+                {selected ? "Mount" : "Free Regions"}
+              </span>
+              <span className="font-mono-num truncate">
+                {selected
+                  ? selected.mount_point ?? "Not mounted"
+                  : String(disk.free_regions.length)}
+              </span>
+            </div>
+          </div>
+
+          <p className="text-[11px] m-0" style={{ color: "var(--text-muted)" }}>
+            Click any slice on the chart to inspect it{diskProtected ? "." : " or click free space to create a partition."}
+          </p>
         </div>
       </div>
     </div>

@@ -17,7 +17,12 @@ export function ExecutionProgressModal() {
   const isTccError = Boolean(error && /Full Disk Access|Operation not permitted|os error 1/i.test(error));
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (!executing && e.target === e.currentTarget) setModal("showExecModal", false);
+      }}
+    >
       <div className="w-full max-w-xl mac-sheet overflow-hidden flex flex-col max-h-[80vh]">
         <div className="px-5 py-4 border-b flex items-center justify-between" style={{ borderColor: "var(--border-subtle)" }}>
           <div>
@@ -35,8 +40,13 @@ export function ExecutionProgressModal() {
             </p>
           </div>
           {!executing && (
-            <button onClick={() => setModal("showExecModal", false)} className="p-1 rounded-lg">
-              <X size={18} />
+            <button
+              type="button"
+              onClick={() => setModal("showExecModal", false)}
+              className="p-1 rounded-md hover:bg-[var(--bg-hover)]"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              <X size={16} />
             </button>
           )}
         </div>
@@ -135,9 +145,9 @@ export function ExecutionProgressModal() {
         {!executing && (
           <div className="px-5 py-3 border-t flex justify-end" style={{ borderColor: "var(--border-subtle)" }}>
             <button
+              type="button"
               onClick={() => setModal("showExecModal", false)}
-              className="px-4 py-2 rounded-lg text-[12px] font-semibold text-white"
-              style={{ backgroundColor: "var(--accent)" }}
+              className="mac-btn-primary"
             >
               Close
             </button>

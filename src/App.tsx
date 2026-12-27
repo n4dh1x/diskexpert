@@ -50,12 +50,25 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;
       if (e.key === "Escape") {
-        closeAllModals();
+        if (!useDiskStore.getState().executing) {
+          closeAllModals();
+        }
         return;
       }
       if (!mod) return;
       const k = e.key.toLowerCase();
-      if (k === "r") {
+      if (k === "z" && !e.shiftKey) {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        const isEditable =
+          tag === "INPUT" ||
+          tag === "TEXTAREA" ||
+          tag === "SELECT" ||
+          Boolean((e.target as HTMLElement | null)?.isContentEditable);
+        if (!isEditable && useDiskStore.getState().stagedOps.length > 0) {
+          e.preventDefault();
+          void useDiskStore.getState().undoOperation();
+        }
+      } else if (k === "r") {
         e.preventDefault();
         refreshAll();
       } else if (k === "n" && !e.shiftKey) {
