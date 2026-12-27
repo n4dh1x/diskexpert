@@ -188,6 +188,7 @@ jobs:
       - name: Download release assets, compute SHA-256 sums, and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.prepare.outputs.tag }}
         shell: bash
         run: |
