@@ -60,6 +60,19 @@ cargo build --workspace
 cargo test -p diskexpert-core --test gpt_tests --test e2e_multi_fs_tests
 ```
 
+## Releases & Automation
+
+GitHub Actions automatically runs [CI](.github/workflows/ci.yml) on pushes to `main` and pull requests, and runs [Release](.github/workflows/release.yml) whenever a `v*` tag is pushed (or via `workflow_dispatch`). Release builds bundle the `diskexpert-cli` sidecar inside each platform package (macOS arm64/x86_64 `.dmg` & `.app.tar.gz`, Linux `.deb`/`.rpm`/`.AppImage`, Windows `.msi`/`-setup.exe`, plus standalone CLI archives) and attach `SHA256SUMS.txt`.
+
+```bash
+# Build a local release bundle with the diskexpert-cli sidecar
+pnpm tauri:release
+
+# Bump version across package.json, tauri.conf.json, and Cargo.toml, commit, tag, and push
+pnpm release:bump patch --tag --push
+# Also supports: minor, major, or explicit X.Y.Z
+```
+
 ## License
 
 MIT

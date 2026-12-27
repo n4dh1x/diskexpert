@@ -5,21 +5,23 @@ use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 use std::process::Stdio;
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 use std::process::Command;
 
 /// Locate the companion `diskexpert-cli` binary used for elevated physical disk operations.
 pub fn find_worker_binary() -> Result<PathBuf> {
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            let cand = dir.join(if cfg!(windows) {
+            let bin_name = if cfg!(windows) {
                 "diskexpert-cli.exe"
             } else {
                 "diskexpert-cli"
-            });
+            };
+            let cand = dir.join(bin_name);
             if cand.is_file() {
                 return Ok(cand);
             }
-            let sidecar = dir.join("binaries").join("diskexpert-cli");
+            let sidecar = dir.join("binaries").join(bin_name);
             if sidecar.is_file() {
                 return Ok(sidecar);
             }
@@ -181,6 +183,7 @@ pub fn run_elevated_plan<F: FnMut(ProgressEvent)>(
     }
 }
 
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 fn handle_worker_line<F: FnMut(ProgressEvent)>(
     line: &str,
     on_progress: &mut F,

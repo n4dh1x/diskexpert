@@ -75,7 +75,8 @@ pub fn detach_image(whole_disk_node: &str) -> Result<()> {
 
 #[cfg(target_os = "linux")]
 pub fn mount_partition(device_node: &str) -> Result<String> {
-    let dir = tempfile::tempdir()?.into_path();
+    let dir = std::env::temp_dir().join(format!("diskexpert-mnt-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&dir)?;
     let out = Command::new("mount").arg(device_node).arg(&dir).output()?;
     if !out.status.success() {
         return Err(DiskExpertError::CommandFailed {
